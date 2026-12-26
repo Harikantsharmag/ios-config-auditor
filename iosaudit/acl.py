@@ -263,7 +263,7 @@ def access_lists(config: Config) -> dict[str, AccessList]:
 
     for line in config.lines:
         words = line.text.split()
-        if words[0] == "access-list" and len(words) > 2:
+        if words[0] == "access-list" and len(words) > 2 and words[1].isdigit():
             name = words[1]
             first_line.setdefault(name, line.number)
             add(name, line, " ".join(words[2:]), _is_extended_number(name))

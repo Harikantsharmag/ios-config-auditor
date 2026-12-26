@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, report
-from .acl import Packet, Unsupported, access_lists, parse_port, to_int
+from .acl import ICMP_TYPES, Packet, Unsupported, access_lists, parse_port, to_int
 from .checks import CHECKS, Severity, audit
 from .parser import parse
 
@@ -29,7 +29,7 @@ def config_files(paths: list[str]) -> list[Path]:
 
 
 def load(path: Path):
-    return parse(path.read_text(encoding="utf-8", errors="replace"), path.as_posix())
+    return parse(path.read_text(encoding="utf-8-sig", errors="replace"), path.as_posix())
 
 
 def run_audit(args: argparse.Namespace) -> int:
@@ -57,10 +57,15 @@ def run_trace(args: argparse.Namespace) -> int:
         known = ", ".join(acls) or "none"
         raise ValueError(f"ACL {args.acl} not found (defined: {known})")
     acl = acls[args.acl]
+    qualifiers = set()
+    if args.established:
+        qualifiers.add("established")
+    if args.protocol == "icmp":
+        qualifiers.add(f"icmp:{args.icmp_type}")
     packet = Packet(
         args.protocol, to_int(args.source), to_int(args.destination),
         source_port=parse_port(args.sport), destination_port=parse_port(args.port),
-        qualifiers=frozenset({"established"} if args.established else ()),
+        qualifiers=frozenset(qualifiers),
     )
     rule = acl.first_match(packet)
     if rule:
@@ -103,6 +108,8 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("port", nargs="?", default="0", help="destination port")
     t.add_argument("--sport", default="0", help="source port")
     t.add_argument("--established", action="store_true", help="TCP packet with ACK or RST set")
+    t.add_argument("--icmp-type", choices=sorted(ICMP_TYPES), default="echo",
+                   help="for icmp (default: echo, which is a ping)")
     t.set_defaults(run=run_trace)
 
     r = commands.add_parser("rules", help="list every check")
