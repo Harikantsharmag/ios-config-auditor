@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1249 442" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13">
+<rect width="1249" height="442" rx="8" fill="#0d1117"/>
+<text x="24" y="38" fill="#7ee787" xml:space="preserve">$ iosaudit audit labs/before/edge-router.cfg --min-severity high</text>
+<text x="24" y="58" fill="#e6edf3" xml:space="preserve">EDGE-R1 (labs/before/edge-router.cfg)</text>
+<text x="24" y="78" fill="#e6edf3" xml:space="preserve">  <tspan fill="#ff7b72" font-weight="700">HIGH</tspan>   MGT003  line 4    &#x27;enable password&#x27; is set; use &#x27;enable secret&#x27;</text>
+<text x="24" y="98" fill="#8b949e" xml:space="preserve">         fix: enable algorithm-type scrypt secret &lt;secret&gt;, then no enable password</text>
+<text x="24" y="118" fill="#e6edf3" xml:space="preserve">  <tspan fill="#ff7b72" font-weight="700">HIGH</tspan>   MGT004  line 5    user &#x27;admin&#x27; uses &#x27;password&#x27;, not &#x27;secret&#x27;</text>
+<text x="24" y="138" fill="#8b949e" xml:space="preserve">         fix: username &lt;name&gt; algorithm-type scrypt secret &lt;secret&gt;</text>
+<text x="24" y="158" fill="#e6edf3" xml:space="preserve">  <tspan fill="#ff7b72" font-weight="700">HIGH</tspan>   ACL004  line 27   ACL GUEST-IN is used but not defined</text>
+<text x="24" y="178" fill="#8b949e" xml:space="preserve">         fix: Define the ACL or fix the name</text>
+<text x="24" y="198" fill="#e6edf3" xml:space="preserve">  <tspan fill="#ff7b72" font-weight="700">HIGH</tspan>   ACL001  line 39   ACL STAFF-IN: &#x27;deny tcp 10.0.10.0 0.0.0.255 host 10.0.20.10 eq 3389&#x27; is hidden by line 38 &#x27;permit tcp 10.0.10.0 0.0.0.255 any&#x27;</text>
+<text x="24" y="218" fill="#8b949e" xml:space="preserve">         fix: Move the specific entry above the broader one, or delete it</text>
+<text x="24" y="238" fill="#e6edf3" xml:space="preserve">  <tspan fill="#ff7b72" font-weight="700">HIGH</tspan>   MGT006  line 45   a default SNMP community name is in use</text>
+<text x="24" y="258" fill="#8b949e" xml:space="preserve">         fix: Move to SNMPv3 with authPriv, or use a unique RO community plus an ACL</text>
+<text x="24" y="278" fill="#e6edf3" xml:space="preserve">  <tspan fill="#ff7b72" font-weight="700">HIGH</tspan>   MGT001  line 55   &#x27;line vty 0 4&#x27; accepts Telnet</text>
+<text x="24" y="298" fill="#8b949e" xml:space="preserve">         fix: line vty 0 15 / transport input ssh</text>
+<text x="24" y="318" fill="#e6edf3" xml:space="preserve"></text>
+<text x="24" y="338" fill="#e6edf3" xml:space="preserve">6 findings in 1 file(s): 6 high, 0 medium, 0 low</text>
+<text x="24" y="358" fill="#e6edf3" xml:space="preserve"></text>
+<text x="24" y="378" fill="#7ee787" xml:space="preserve">$ iosaudit trace labs/before/edge-router.cfg STAFF-IN tcp 10.0.10.5 10.0.20.10 3389</text>
+<text x="24" y="398" fill="#e6edf3" xml:space="preserve">PERMIT by line 38: permit tcp 10.0.10.0 0.0.0.255 any</text>
+</svg>
