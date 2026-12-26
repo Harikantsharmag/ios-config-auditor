@@ -155,7 +155,8 @@ if (!calm && shine.getClientRects().length) {
   const draw = () => {
     const box = shine.ownerSVGElement.getBoundingClientRect();
     const t = Math.min(1, Math.max(0, (innerHeight * 0.85 - box.top) / (box.height * 1.05)));
-    shine.style.strokeDashoffset = length * (1 - t);
+    // Both ends run far past the page edge for wide screens, so skip those parts.
+    shine.style.strokeDashoffset = t === 1 ? 0 : length - 1080 - t * (length - 2180);
   };
   addEventListener("scroll", draw, { passive: true });
   addEventListener("resize", draw);
