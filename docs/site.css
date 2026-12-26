@@ -1,0 +1,64 @@
+/* Colours come from the kit: the pale blue of a Cisco console cable on white. */
+:root {
+  --ink: #102a40; --muted: #4a6275; --cable: #78c6ea; --wash: #e6f4fb;
+  --line: #c5dbe7; --paper: #fff; --high: #b3201a; --medium: #8d5300; --low: #2b6286;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 Barlow, system-ui, sans-serif; }
+h1, h2 { font-family: "Barlow Semi Condensed", Barlow, sans-serif; font-weight: 600; line-height: 1.1; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+h2 { font-size: 1.45rem; }
+p { margin: .5rem 0 0; max-width: 62ch; }
+a { color: #14577f; text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.top { background: var(--cable); padding: 2rem clamp(1rem, 4vw, 3rem); display: flex; gap: 1.5rem 3rem; justify-content: space-between; align-items: end; flex-wrap: wrap; }
+.top p { font-size: 1.15rem; }
+
+button, .button, select, input { font: inherit; color: inherit; min-height: 2.6rem; border-radius: 3px; }
+button, .button { display: inline-flex; align-items: center; padding: .4rem 1rem; border: 0; background: var(--ink); color: #fff; font-weight: 500; text-decoration: none; cursor: pointer; }
+button:hover, .button:hover { background: #1c4566; }
+button:disabled { background: #8699a8; cursor: progress; }
+select, input { border: 1px solid #7f9bae; background: #fff; padding: .3rem .6rem; min-width: 0; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; padding: 1.5rem clamp(1rem, 4vw, 3rem) 3rem; align-items: start; }
+.bar { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .8rem; }
+#toggle { margin-left: auto; }
+
+#listing, #source { width: 100%; height: min(74vh, 52rem); margin: 0; border: 1px solid var(--line); border-top: 4px solid var(--cable); background: #fff; font: 400 .86rem/1.65 var(--mono); }
+#source { padding: .8rem 1rem; resize: vertical; white-space: pre; }
+#listing { list-style: none; padding: .6rem 0; overflow: auto; }
+#listing li { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); }
+#listing .n { text-align: right; padding-right: 1rem; color: #5d7687; user-select: none; }
+#listing code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 1rem; }
+#listing .bad code { background: var(--wash); }
+.note { grid-column: 2; font: 400 .95rem/1.45 Barlow, sans-serif; margin: .15rem 1rem .5rem 0; padding: .15rem 0 .15rem .8rem; border-left: 4px solid var(--c); }
+.note strong { color: var(--c); font-weight: 600; }
+.note span { display: block; color: var(--muted); }
+.note.now { background: var(--wash); }
+.high { --c: var(--high); } .medium { --c: var(--medium); } .low { --c: var(--low); }
+
+aside { display: grid; gap: 2rem; position: sticky; top: 1rem; }
+#filters { display: grid; gap: .2rem; margin: .8rem 0; }
+#filters label { display: flex; gap: .6rem; align-items: center; min-height: 2rem; cursor: pointer; }
+#filters input { min-height: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--c); }
+#filters b { color: var(--c); min-width: 1.6rem; text-align: right; }
+#trace { display: grid; gap: .6rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+#trace label { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; }
+#trace button { justify-content: center; }
+#result { min-height: 3em; overflow-wrap: anywhere; }
+#result strong { color: var(--c); }
+
+footer { background: var(--wash); padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; }
+footer p:last-child a { margin-right: 1.2rem; }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; }
+  aside section { order: -1; }
+  #listing, #source { height: 60vh; }
+  #listing li { grid-template-columns: 2.4rem minmax(0, 1fr); }
+  #listing .n { padding-right: .6rem; }
+}
