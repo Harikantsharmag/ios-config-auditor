@@ -1,3 +1,4 @@
+import random
 from pathlib import Path
 
 import pytest
@@ -88,3 +89,42 @@ def test_banner_text_is_not_parsed():
 
 def test_rule_ids_are_unique():
     assert len({item.rule for item in CHECKS}) == len(CHECKS)
+
+
+@pytest.mark.parametrize("text, rule, expected", [
+    ("class-map X\n match access-group name WEB\nip access-list extended WEB\n permit tcp any any",
+     "ACL004", False),
+    ("class-map X\n match access-group name WEB\nip access-list extended WEB\n permit tcp any any",
+     "ACL005", False),
+    ("crypto map M 10 ipsec-isakmp\n match address VPN\nip access-list extended VPN\n permit ip any any",
+     "ACL005", False),
+    ("access-list 10 permit 10.0.0.1\nip http access-class ipv4 10", "ACL004", False),
+    ("username bob secret 9 $9$ab password xyz", "MGT004", False),
+    ("username bob privilege 15 password 7 0822", "MGT004", True),
+    ("interface Gi0/1\n switchport mode access\n switchport access vlan dynamic", "L2005", False),
+])
+def test_valid_configs_do_not_raise_false_alarms(text, rule, expected):
+    assert (rule in rules(text)) is expected
+
+
+def test_ospf_check_sees_the_primary_address_when_a_secondary_exists():
+    assert "L3001" in rules(
+        "interface Gi0/0\n ip address 10.0.0.1 255.255.255.0\n"
+        " ip address 172.16.0.1 255.255.255.0 secondary\n"
+        "router ospf 1\n network 10.0.0.0 0.0.0.255 area 0")
+
+
+def test_damaged_configs_never_crash_the_audit():
+    """Shuffle, cut and corrupt real lines, as a bad copy and paste would."""
+    rng = random.Random(7)
+    lines = [line for path in LABS.rglob("*.cfg") for line in path.read_text().splitlines()]
+    for _ in range(2000):
+        damaged = []
+        for line in rng.sample(lines, 12):
+            words = line.split(" ")
+            if rng.random() < 0.5:
+                position = rng.randrange(len(words))
+                words[position] = rng.choice(["", "x", "999", "10.0.0", "any", "^C", "-1"])
+                words = words[:rng.randint(position, len(words))]
+            damaged.append(" ".join(words))
+        audit(parse("\n".join(damaged)))

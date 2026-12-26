@@ -42,3 +42,11 @@ def test_trace(capsys):
 def test_trace_errors(capsys):
     assert main(["trace", ROUTER, "NOPE", "tcp", "10.0.0.1", "10.0.0.2", "80"]) == 2
     assert main(["trace", ROUTER, "STAFF-IN", "tcp", "bad", "10.0.0.2", "80"]) == 2
+
+
+def test_trace_treats_icmp_as_a_ping(tmp_path, capsys):
+    config = tmp_path / "r.cfg"
+    config.write_text("ip access-list extended A\n permit icmp any any echo\n")
+    trace = ["trace", str(config), "A", "icmp", "10.0.0.1", "10.0.0.2"]
+    assert main(trace) == 0
+    assert main([*trace, "--icmp-type", "echo-reply"]) == 1
