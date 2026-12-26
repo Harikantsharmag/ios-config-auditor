@@ -38,7 +38,7 @@ class Config:
     @property
     def hostname(self) -> str:
         line = self.first("hostname")
-        return line.text.split(maxsplit=1)[1] if line else self.path
+        return line.text.split()[-1] if line and " " in line.text else self.path
 
     def all(self, prefix: str) -> list[Line]:
         return [

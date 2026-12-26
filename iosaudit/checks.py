@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from enum import IntEnum
 
-from .acl import ALL_BITS, access_lists, to_int
+from .acl import ALL_BITS, Unsupported, access_lists, to_int
 from .parser import Config, Line
 
 
@@ -68,7 +68,16 @@ def interfaces(config: Config, active_only: bool = True) -> list[Line]:
 
 
 def name_of(interface: Line) -> str:
-    return interface.text.split(maxsplit=1)[1]
+    return interface.text.removeprefix("interface").strip()
+
+
+def access_vlan(port: Line) -> int | None:
+    """The port's VLAN, 1 when none is set, or None when it isn't a fixed number."""
+    line = port.child("switchport access vlan")
+    if line is None:
+        return 1
+    value = line.text.split()[-1]
+    return int(value) if value.isdigit() else None
 
 
 def access_ports(config: Config) -> list[Line]:
@@ -129,7 +138,7 @@ def enable_secret(config: Config):
 def recoverable_passwords(config: Config):
     # The password itself is never put in the message, so reports are safe to share.
     for line in config.walk():
-        if re.match(r"username \S+ .*\bpassword\b", line.text):
+        if re.match(r"username \S+ (?:(?!secret ).)*\bpassword ", line.text):
             yield line.number, f"user '{line.text.split()[1]}' uses 'password', not 'secret'"
         elif re.match(r"password \S+", line.text):
             yield line.number, "a line password is stored in a recoverable format"
@@ -255,9 +264,9 @@ def dynamic_port(config: Config):
        "switchport access vlan <user VLAN>")
 def vlan_one(config: Config):
     for port in access_ports(config):
-        vlan = port.child("switchport access vlan")
-        if not vlan or vlan.text.split()[-1] == "1":
-            yield (vlan or port).number, f"{name_of(port)} is in VLAN 1"
+        if access_vlan(port) == 1:
+            line = port.child("switchport access vlan") or port
+            yield line.number, f"{name_of(port)} is in VLAN 1"
 
 
 @check("L2006", Severity.MEDIUM, "DHCP snooping missing on a user VLAN",
@@ -267,17 +276,31 @@ def dhcp_snooping(config: Config):
     enabled = any(line.text == "ip dhcp snooping" for line in config.lines)
     covered: set[int] = set()
     for line in config.all("ip dhcp snooping vlan"):
-        covered |= expand_vlans(line.text.split(maxsplit=4)[4])
+        covered |= expand_vlans(line.text.removeprefix("ip dhcp snooping vlan"))
     seen: set[int] = set()
     for port in access_ports(config):
-        vlan_line = port.child("switchport access vlan")
-        vlan = int(vlan_line.text.split()[-1]) if vlan_line else 1
-        if vlan not in seen and not (enabled and vlan in covered):
+        vlan = access_vlan(port)
+        if vlan is None or vlan in seen:
+            continue
+        if not (enabled and vlan in covered):
             seen.add(vlan)
             yield port.number, f"VLAN {vlan} is not protected by DHCP snooping"
 
 
 # --- layer 3 ---------------------------------------------------------------
+
+def addresses(interface: Line) -> list[int]:
+    """Primary and secondary IPv4 addresses."""
+    found = []
+    for line in interface.children:
+        match = re.match(r"ip address (\d+\.\d+\.\d+\.\d+) ", line.text)
+        if match:
+            try:
+                found.append(to_int(match.group(1)))
+            except Unsupported:
+                continue
+    return found
+
 
 def ospf_interfaces(config: Config) -> Iterator[tuple[Line, Line, str]]:
     """Active, non-passive (interface, router process, area) triples."""
@@ -291,7 +314,10 @@ def ospf_interfaces(config: Config) -> Iterator[tuple[Line, Line, str]]:
         for item in process.children:
             words = item.text.split()
             if words[0] == "network" and len(words) == 5:
-                networks.append((to_int(words[1]), to_int(words[2]), words[4]))
+                try:
+                    networks.append((to_int(words[1]), to_int(words[2]), words[4]))
+                except Unsupported:
+                    continue  # not a valid network statement
         # IOS uses the most specific network statement, so try those first.
         networks.sort(key=lambda network: network[1])
         for interface in interfaces(config):
@@ -300,15 +326,11 @@ def ospf_interfaces(config: Config) -> Iterator[tuple[Line, Line, str]]:
                 continue
             if (name not in active) if passive_default else (name in passive):
                 continue
-            address = interface.child("ip address")
-            words = address.text.split() if address else []
-            if len(words) < 4 or not words[2][0].isdigit():
-                continue
-            ip = to_int(words[2])
-            for network, wildcard, area in networks:
-                if not (ip ^ network) & ~wildcard & ALL_BITS:
-                    yield interface, process, area
-                    break
+            area = next((area for network, wildcard, area in networks
+                         for ip in addresses(interface)
+                         if not (ip ^ network) & ~wildcard & ALL_BITS), None)
+            if area is not None:
+                yield interface, process, area
 
 
 @check("L3001", Severity.MEDIUM, "OSPF neighbours are not authenticated",
@@ -333,10 +355,11 @@ def ospf_on_user_network(config: Config):
 # --- access lists ----------------------------------------------------------
 
 _ACL_USES = re.compile(
-    r"\b(?:access-group|access-class|distribute-list|match ip address|source list"
+    r"\b(?:access-group(?: name)?|access-class(?: ipv4)?|distribute-list|source list"
+    r"|match ip address|match address"
     r"|snmp-server community \S+(?: view \S+)? (?:ro|rw)"
     r"|ntp access-group (?:peer|serve|serve-only|query-only))"
-    r" (?!prefix|route-map|gateway)(\S+)", re.IGNORECASE)
+    r" (?!prefix|route-map|gateway|name |ipv4 |ipv6 )(\S+)", re.IGNORECASE)
 
 
 def acl_uses(config: Config) -> list[tuple[str, Line]]:
