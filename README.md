@@ -1,43 +1,20 @@
 # IOS Config Auditor
 
-[![Live preview](https://img.shields.io/badge/Live_preview-Try_it_in_your_browser-2ea44f?style=for-the-badge)](https://harikantsharmag.github.io/ios-config-auditor/)
-
 [![CI](https://github.com/Harikantsharmag/ios-config-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/Harikantsharmag/ios-config-auditor/actions/workflows/ci.yml)
 
-A network security engineering project by **Harikant Sharma**. This Python tool reads Cisco IOS router and switch configurations and reports security problems, with the line number and the command that fixes each one. It works offline on saved configs and never connects to a device.
+Every office network has a device that decides what gets in and what stays out. This Python tool reads its settings and finds the security rules that aren't working. It is a network security project by **Harikant Sharma**, Information Systems Engineering student at Humber Polytechnic in Toronto.
 
-![Terminal output listing six high-severity findings in a sample router config, then tracing a packet through an access list](docs/demo.svg)
+### [Open the live website](https://harikantsharmag.github.io/ios-config-auditor/)
 
-## What it does
+It explains the idea with a security guard and a visitor list, then runs the real tool in your browser.
 
-- **Audits** a config against 25 rules covering management access, switching, OSPF and access lists. See [docs/rules.md](docs/rules.md).
-- **Finds dead ACL entries.** It works out when an earlier entry already matches everything a later one would, so a `deny` that can never fire is reported.
-- **Traces a packet** through an ACL and shows which line permits or denies it.
-- **Fits into CI.** It returns a failing exit code at the severity you choose, and can print JSON, Markdown or GitHub annotations.
+[![An office lobby with a security guard at the front desk, a visitor list, and Sam waiting by the server room door](docs/preview.png)](https://harikantsharmag.github.io/ios-config-auditor/)
 
-It needs Python 3.10 or newer and has no other dependencies. The [live preview](https://harikantsharmag.github.io/ios-config-auditor/) runs the same Python code in your browser, and your config is never uploaded.
+IOS here means the software inside Cisco network equipment, not iPhones.
 
-## Technologies
+## The problem
 
-Python, Cisco IOS, access control lists (ACLs), OSPF, VLANs, SSH, SNMP, pytest, GitHub Actions, Pyodide
-
-## Install and run
-
-```bash
-git clone https://github.com/Harikantsharmag/ios-config-auditor.git
-cd ios-config-auditor
-pip install .
-
-iosaudit audit labs/before                      # 31 findings
-iosaudit audit labs/after                       # the same network, hardened: 0 findings
-iosaudit audit my-configs/ --format markdown    # a report you can paste into a ticket
-iosaudit audit my-configs/ --fail-on medium --ignore MGT010
-iosaudit rules                                  # list every check
-```
-
-## The ACL problem it solves
-
-IOS reads an access list from the top and stops at the first match, so order matters. In this example someone meant to block Remote Desktop to a server:
+A router reads its list of rules from the top and stops at the first one that fits. If a broad rule comes first, a stricter rule below it is never read:
 
 ```
 ip access-list extended STAFF-IN
@@ -45,51 +22,81 @@ ip access-list extended STAFF-IN
  deny tcp 10.0.10.0 0.0.0.255 host 10.0.20.10 eq 3389
 ```
 
-The `permit` matches first, so the `deny` does nothing. The config looks right and the port is open.
+The second line should stop staff from opening a remote desktop on the server. The first line already lets them through, so the server is open, and the settings still look correct.
 
-To find this, each entry is treated as a set of packets. Entry A makes entry B dead when A's protocol, addresses, ports and flags all include B's. For addresses, a wildcard bit of 1 means "don't care", which gives an exact test:
+## What the tool does
 
-1. every bit A cares about is also a bit B cares about, and
-2. A and B have the same value in all of those bits.
+- **Checks** Cisco IOS settings against [25 rules](docs/rules.md) covering remote login, passwords, VLANs, OSPF and access control lists (ACLs)
+- **Finds rules that can never work**, like the one above
+- **Traces** a packet through an access list and shows which line lets it through or blocks it
+- **Explains** each problem with its line number, the reason and a way to fix it
 
-This also works for non-contiguous wildcards such as `0.0.0.254`. The code is in [`iosaudit/acl.py`](iosaudit/acl.py).
+It works on saved settings files. It never connects to a device or changes one.
+
+## Run it
+
+You need Python 3.10 or newer and Git. The tool has no other dependencies.
+
+```bash
+git clone https://github.com/Harikantsharmag/ios-config-auditor.git
+cd ios-config-auditor
+pip install .
+
+iosaudit audit labs/before                      # practice network with mistakes: 31 findings
+iosaudit audit labs/after                       # the same network, repaired: 0 findings
+iosaudit trace labs/before/edge-router.cfg STAFF-IN tcp 10.0.10.5 10.0.20.10 3389
+iosaudit audit my-configs/ --format markdown    # a report you can paste into a ticket
+iosaudit audit my-configs/ --fail-on medium --ignore MGT010
+iosaudit rules                                  # list every rule
+```
+
+![Terminal output listing six high-severity findings in a sample router config, then tracing a packet through an access list](docs/demo.svg)
+
+## How it works
+
+1. `parser.py` turns the settings file into a tree of lines, and skips banner text.
+2. `acl.py` treats each access list entry as a set of packets. Entry A makes entry B dead when A's protocol, addresses, ports and flags include all of B's.
+3. `checks.py` runs the 25 rules.
+4. `report.py` prints the result as text, JSON, Markdown or GitHub annotations.
+
+For addresses, a wildcard bit of 1 means "don't care". That gives an exact test: every bit A cares about is also one B cares about, and both have the same value in those bits. It also works for non-contiguous wildcards such as `0.0.0.254`.
+
+The website runs these same Python files in the browser with Pyodide. Settings you paste there stay on your computer.
 
 ## How it is tested
-
-- Each lab network has an insecure and a hardened version. The insecure one must trigger an exact list of rules, and the hardened one must trigger none.
-- The dead-entry logic is checked against brute force: 400 random ACLs, 300 random packets each, and no packet may ever hit an entry reported as dead.
-- Entries the parser doesn't understand are reported as `ACL006` instead of being skipped silently.
 
 ```bash
 pip install -e ".[dev]"
 pytest
 ```
 
-## Limitations
+There are 62 automatic tests, and GitHub runs them on every change.
 
-- It has been tested on the lab configs in this repository, not on a production network.
-- It supports IOS and IOS-XE style configs. NX-OS, IOS-XR and ASA are not supported.
-- A dead entry is found when **one** earlier entry covers it, not when several earlier entries cover it together.
-- IPv6 ACLs, object groups and time ranges are not analysed.
-- Defaults differ between IOS versions, so settings that are absent from a config are reported only where the rule says so.
+- Two practice networks each have a faulty and a repaired version. The faulty one must trigger an exact list of rules, and the repaired one none.
+- The dead rule logic is compared with brute force: 400 random access lists with 300 random packets each. No packet may ever match an entry reported as dead.
+- One test feeds the tool 2,000 damaged files to make sure it never crashes.
 
-## Project layout
+## Limits
 
-```
-iosaudit/parser.py   config text to a tree of lines
-iosaudit/acl.py      ACL parsing, packet matching, coverage analysis
-iosaudit/checks.py   the audit rules
-iosaudit/report.py   text, JSON, Markdown and GitHub output
-index.html, docs/    the live preview and the rule list
-labs/                sample configs, before and after hardening
-tests/               unit, lab and randomised tests
-```
+- It has been tested on the practice files in this repository, not on a production network.
+- It supports IOS and IOS-XE style settings. NX-OS, IOS-XR and ASA are not supported.
+- It finds an entry covered by **one** earlier entry, not by several together.
+- IPv6 access lists, object groups and time ranges are not analysed.
+- Defaults differ between IOS versions, so missing settings are reported only where the rule says so.
 
-All addresses, names and credentials in `labs/` are made up.
+All addresses, names and passwords in `labs/` are made up.
 
-## Author
+## What I learned
 
-**Harikant Sharma**, Information Systems Engineering student at Humber Polytechnic, Toronto: [GitHub](https://github.com/Harikantsharmag), [LinkedIn](https://www.linkedin.com/in/harikant-sharma-a05b2a240/), [portfolio](https://harikant.net)
+- The order of access list rules matters as much as the rules themselves.
+- A tool that passes tidy examples can still crash on real-world mess. Feeding it damaged files found bugs the first tests missed.
+- A false alarm is a bug too. If a tool complains about correct settings, people stop reading it.
+
+## My part
+
+This is my own project. I set the goal and made the decisions.
+
+**Harikant Sharma**, Bachelor of Engineering (Honours) in Information Systems Engineering, Humber Polytechnic, Toronto. [GitHub](https://github.com/Harikantsharmag) | [LinkedIn](https://www.linkedin.com/in/harikant-sharma-a05b2a240/)
 
 ## License
 

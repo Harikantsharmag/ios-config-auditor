@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ios-config-auditor"
-version = "0.1.0"
-description = "Offline security auditor for Cisco IOS configs, with ACL shadowing analysis"
+version = "1.0.0"
+description = "Finds security mistakes in Cisco IOS router and switch settings, including access list rules that can never work"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
