@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOS Config Auditor: Cisco Network Security Tool in Python | Harikant Sharma</title>
+<meta name="description" content="Check a Cisco IOS router or switch config for security problems in your browser. IOS Config Auditor is a Python network engineering project by Harikant Sharma covering ACLs, OSPF, VLANs and SSH.">
+<meta name="author" content="Harikant Sharma">
+<link rel="canonical" href="https://harikantsharmag.github.io/ios-config-auditor/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IOS Config Auditor by Harikant Sharma">
+<meta property="og:description" content="Paste a Cisco IOS config and see its security problems, line by line. A Python network engineering project.">
+<meta property="og:url" content="https://harikantsharmag.github.io/ios-config-auditor/">
+<meta property="og:image" content="https://harikantsharmag.github.io/ios-config-auditor/docs/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23123a5a'/%3E%3Cpath d='M7 10h18M7 16h11M7 22h15' stroke='%2378c6ea' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="docs/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"IOS Config Auditor","description":"Offline security auditor for Cisco IOS router and switch configurations, written in Python.","codeRepository":"https://github.com/Harikantsharmag/ios-config-auditor","url":"https://harikantsharmag.github.io/ios-config-auditor/","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Harikant Sharma","url":"https://github.com/Harikantsharmag","sameAs":["https://www.linkedin.com/in/harikant-sharma-a05b2a240/","https://harikant.net"]}}
+</script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>IOS Config Auditor</h1>
+    <p>Paste a Cisco router or switch config. Each security problem appears under the line that causes it, with the command that fixes it.</p>
+  </div>
+  <a class="button" href="https://github.com/Harikantsharmag/ios-config-auditor">View the code on GitHub</a>
+</header>
+
+<main>
+  <section class="work" aria-label="Configuration">
+    <div class="bar">
+      <label for="sample">Sample</label>
+      <select id="sample">
+        <option value="labs/before/edge-router.cfg">Router with problems</option>
+        <option value="labs/before/access-switch.cfg">Switch with problems</option>
+        <option value="labs/after/edge-router.cfg">Router, fixed</option>
+        <option value="labs/after/access-switch.cfg">Switch, fixed</option>
+        <option value="" hidden>Your config</option>
+      </select>
+      <button id="toggle" type="button">Paste your own</button>
+    </div>
+    <textarea id="source" hidden spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Cisco IOS configuration"></textarea>
+    <ol id="listing" tabindex="0" aria-label="Configuration with findings"></ol>
+  </section>
+
+  <aside>
+    <section aria-live="polite">
+      <h2 id="verdict">Loading the config</h2>
+      <p id="status">Starting Python in your browser. The first visit takes a few seconds.</p>
+      <div id="filters" hidden></div>
+      <button id="next" type="button" hidden>Go to next problem</button>
+    </section>
+
+    <form id="trace">
+      <h2>Trace a packet</h2>
+      <p>See which access list entry decides what happens to it.</p>
+      <label>Access list <select name="acl" required></select></label>
+      <label>Protocol <select name="protocol"><option>tcp</option><option>udp</option><option>icmp</option></select></label>
+      <label>From <input name="source" value="10.0.10.5" inputmode="decimal" required></label>
+      <label>To <input name="destination" value="10.0.20.10" inputmode="decimal" required></label>
+      <label>Port <input name="port" value="3389" inputmode="numeric"></label>
+      <button type="submit" disabled>Trace packet</button>
+      <p id="result" role="status"></p>
+    </form>
+  </aside>
+</main>
+
+<footer>
+  <h2>About this project</h2>
+  <p>IOS Config Auditor is a network security project in Python by <a href="https://github.com/Harikantsharmag">Harikant Sharma</a>, an Information Systems Engineering student at Humber Polytechnic in Toronto. It checks 25 rules across management access, VLANs and trunks, OSPF, and access control lists. <a href="https://github.com/Harikantsharmag/ios-config-auditor/blob/main/docs/rules.md">Read the full rule list</a>.</p>
+  <p>This page runs the same Python files as the command-line tool, using Pyodide. Your config stays in your browser and is never uploaded. The sample networks are made up.</p>
+  <p><a href="https://github.com/Harikantsharmag">GitHub</a> <a href="https://www.linkedin.com/in/harikant-sharma-a05b2a240/">LinkedIn</a> <a href="https://harikant.net">Portfolio</a></p>
+</footer>
+<script src="docs/site.js" type="module"></script>
+</body>
+</html>

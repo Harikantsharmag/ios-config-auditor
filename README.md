@@ -1,8 +1,10 @@
 # IOS Config Auditor
 
+[![Live preview](https://img.shields.io/badge/Live_preview-Try_it_in_your_browser-2ea44f?style=for-the-badge)](https://harikantsharmag.github.io/ios-config-auditor/)
+
 [![CI](https://github.com/Harikantsharmag/ios-config-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/Harikantsharmag/ios-config-auditor/actions/workflows/ci.yml)
 
-A command-line tool that reads Cisco IOS configuration files and reports security problems, with the line number and the command that fixes each one. It works offline on saved configs and never connects to a device.
+A network security engineering project by **Harikant Sharma**. This Python tool reads Cisco IOS router and switch configurations and reports security problems, with the line number and the command that fixes each one. It works offline on saved configs and never connects to a device.
 
 ![Terminal output listing six high-severity findings in a sample router config, then tracing a packet through an access list](docs/demo.svg)
 
@@ -13,9 +15,13 @@ A command-line tool that reads Cisco IOS configuration files and reports securit
 - **Traces a packet** through an ACL and shows which line permits or denies it.
 - **Fits into CI.** It returns a failing exit code at the severity you choose, and can print JSON, Markdown or GitHub annotations.
 
-It needs Python 3.10 or newer and has no other dependencies.
+It needs Python 3.10 or newer and has no other dependencies. The [live preview](https://harikantsharmag.github.io/ios-config-auditor/) runs the same Python code in your browser, and your config is never uploaded.
 
-## Try it
+## Technologies
+
+Python, Cisco IOS, access control lists (ACLs), OSPF, VLANs, SSH, SNMP, pytest, GitHub Actions, Pyodide
+
+## Install and run
 
 ```bash
 git clone https://github.com/Harikantsharmag/ios-config-auditor.git
@@ -74,11 +80,16 @@ iosaudit/parser.py   config text to a tree of lines
 iosaudit/acl.py      ACL parsing, packet matching, coverage analysis
 iosaudit/checks.py   the audit rules
 iosaudit/report.py   text, JSON, Markdown and GitHub output
+index.html, docs/    the live preview and the rule list
 labs/                sample configs, before and after hardening
 tests/               unit, lab and randomised tests
 ```
 
 All addresses, names and credentials in `labs/` are made up.
+
+## Author
+
+**Harikant Sharma**, Information Systems Engineering student at Humber Polytechnic, Toronto: [GitHub](https://github.com/Harikantsharmag), [LinkedIn](https://www.linkedin.com/in/harikant-sharma-a05b2a240/), [portfolio](https://harikant.net)
 
 ## License
 
