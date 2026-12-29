@@ -98,6 +98,10 @@ This is my own project. I set the goal and made the decisions.
 
 **Harikant Sharma**, Bachelor of Engineering (Honours) in Information Systems Engineering, Humber Polytechnic, Toronto. [GitHub](https://github.com/Harikantsharmag) | [LinkedIn](https://www.linkedin.com/in/harikant-sharma-a05b2a240/)
 
+## History
+
+First released on 26 December 2026. The project moved to a new repository on 29 December 2026, so the repository looks newer than the work in it. Every change keeps its original date.
+
 ## License
 
 [MIT](LICENSE)
