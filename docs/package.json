@@ -1,0 +1,14 @@
+{
+  "name": "ios-config-auditor-site",
+  "version": "1.1.0",
+  "private": true,
+  "description": "The 3D router on the website",
+  "author": "Harikant Sharma",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild model/main.js --bundle --minify --format=esm --target=es2021 --legal-comments=none --outfile=app.js"
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

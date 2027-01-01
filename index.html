@@ -6,21 +6,23 @@
 <title>IOS Config Auditor: Cisco Router Security Check by Harikant Sharma</title>
 <meta name="description" content="IOS Config Auditor by Harikant Sharma, a student at Humber Polytechnic, is a Python tool that finds security mistakes in Cisco router settings. Try it in your browser.">
 <meta name="author" content="Harikant Sharma">
-<meta name="theme-color" content="#5b1521">
+<meta name="theme-color" content="#1c0f02">
 <link rel="canonical" href="https://harikantsharmag.github.io/ios-config-auditor/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="IOS Config Auditor">
 <meta property="og:title" content="IOS Config Auditor by Harikant Sharma">
-<meta property="og:description" content="A security guard, a visitor list and a mistake computer networks make too. See it, then try the Python tool that finds it.">
+<meta property="og:description" content="A security rule that looks right and never works. See why, then try the Python tool that finds it.">
 <meta property="og:url" content="https://harikantsharmag.github.io/ios-config-auditor/">
 <meta property="og:image" content="https://harikantsharmag.github.io/ios-config-auditor/docs/preview.png">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="An office lobby with a security guard at the front desk, a visitor list on a letter board, and Sam waiting by the server room door">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A white office router with two rules on its front. Line 1 lets staff open everything, so line 2, which protects the main server, is never read.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b0863f'/%3E%3Crect x='4' y='4' width='24' height='24' fill='%235b1521'/%3E%3Cpath d='M8 12h16M8 20h10' stroke='%23fbf7ef' stroke-width='3.4'/%3E%3C/svg%3E">
-<link rel="preload" href="docs/fonts/jost-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="docs/fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="docs/site.css?v=4">
+<link rel="icon" href="docs/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="docs/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="docs/site.css?v=5">
+<script src="docs/start.js?v=1"></script>
+<script type="module" src="docs/page.js?v=1"></script>
+<script type="module" src="docs/app.js?v=1"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Person","@id":"https://github.com/Harikantsharmag#person","name":"Harikant Sharma","url":"https://harikant.net/","description":"Information Systems Engineering student at Humber Polytechnic in Toronto","affiliation":{"@type":"CollegeOrUniversity","name":"Humber Polytechnic","alternateName":"Humber College","url":"https://humber.ca"},"knowsAbout":["IT support","Network troubleshooting","Network security","Cisco IOS","Python"],"sameAs":["https://github.com/Harikantsharmag","https://www.linkedin.com/in/harikant-sharma-a05b2a240/"]},
@@ -29,106 +31,104 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#board">Skip to the explanation</a>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b873"/><stop offset=".45" stop-color="#b0863f"/><stop offset=".6" stop-color="#cfaa62"/><stop offset="1" stop-color="#8d6a2f"/></linearGradient><linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#70858c"/><stop offset="1" stop-color="#5a6e76"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4b32"/><stop offset="1" stop-color="#5f3826"/></linearGradient><symbol id="guard" viewBox="0 0 240 300"><path d="M22 300c0-86 10-128 62-142h72c52 14 62 56 62 142z" fill="#23483f"/><path d="M150 158h6c52 14 62 56 62 142h-46c4-60-4-110-22-142z" fill="#1b3a33"/><path d="M94 152l26 34 26-34v-26H94z" fill="#7c4a30"/><path d="M84 158l36 38-16 24-32-54zM156 158l-36 38 16 24 32-54z" fill="#2f5a4f"/><path d="M120 196l-9 12 6 12-7 66 10 14 10-14-7-66 6-12z" fill="#141f1d"/><path d="M80 88c0-40 18-58 41-58s43 18 43 58c0 34-20 58-42 58S80 122 80 88z" fill="#935c3d"/><path d="M148 46c10 10 16 24 16 42 0 34-20 58-42 58 26-12 34-52 26-100z" fill="#7f4c31"/><path d="M160 88c10-2 12 18 0 22zM81 88c-9-2-11 18 0 22z" fill="#7f4c31"/><path d="M76 66c-4-34 18-50 46-50s52 14 48 50c-26-12-66-12-94 0z" fill="#23483f"/><path d="M76 66c26-13 68-13 94 0 14 5 22 10 24 16-34-12-88-14-116-6-4-2-4-6-2-10z" fill="#141f1d"/><circle cx="124" cy="42" r="8" fill="url(#brass)"/><g fill="#2a1a14"><ellipse cx="112" cy="93" rx="3.6" ry="4.4"/><ellipse cx="145" cy="93" rx="3.6" ry="4.4"/></g><path d="M130 96c4 8 6 12 0 14" fill="none" stroke="#6b3e27" stroke-width="3" stroke-linecap="round"/><path d="M112 122c8 6 20 6 28 0" fill="none" stroke="#5a2f1f" stroke-width="3.4" stroke-linecap="round"/><path d="M58 196h22v13c0 8-11 14-11 14s-11-6-11-14z" fill="url(#brass)"/></symbol><symbol id="sam" viewBox="0 0 200 560"><ellipse cx="102" cy="546" rx="78" ry="10" fill="#000" opacity=".16"/><path d="M70 300h66l6 226h-30l-12-160-14 160H54z" fill="#2b3a52"/><path d="M104 300h32l6 226h-30l-10-170z" fill="#223046"/><path d="M50 526h38v14H36c0-8 6-12 14-14zM110 526h34v14H98c0-8 4-12 12-14z" fill="#2a2021"/><path d="M56 160c10-14 28-20 46-20s38 8 46 24c10 40 6 100-6 146H62c-12-50-18-110-6-150z" fill="#8fa9a5"/><path d="M112 141c18 2 30 10 36 23 10 40 6 100-6 146h-24c12-60 14-120-6-169z" fill="#7b9692"/><path d="M84 142l18 22 18-22-4-16H88z" fill="#d79f78"/><path d="M62 78c0-34 16-52 40-52s40 18 40 50c0 32-18 56-40 56S62 110 62 78z" fill="#e3b08a"/><path d="M60 92C50 40 70 8 106 10c36 2 50 34 40 92-4 12-10 16-12 12 4-22 2-38-8-50-20 6-42 2-52-8-8 12-8 28-6 48-2 4-6-2-8-12z" fill="#3b2723"/><path d="M138 40c26 4 34 24 22 40-8 8-18 2-18-8z" fill="#3b2723"/><g fill="#33211d"><ellipse cx="78" cy="82" rx="3.4" ry="4.2"/><ellipse cx="106" cy="82" rx="3.4" ry="4.2"/></g><path d="M90 84c-5 8-6 11 0 13" fill="none" stroke="#b97e58" stroke-width="3" stroke-linecap="round"/><path d="M80 106c7 6 17 6 24-1" fill="none" stroke="#9a4f42" stroke-width="3.4" stroke-linecap="round"/><path d="M82 146l16 82 18-84" fill="none" stroke="#231a1b" stroke-width="4"/><rect x="74" y="224" width="50" height="66" rx="5" fill="#f6c72c"/><rect x="90" y="230" width="18" height="5" rx="2.5" fill="#231a1b" opacity=".55"/><circle cx="99" cy="253" r="9" fill="#231a1b"/><path d="M83 278c2-12 30-12 32 0z" fill="#231a1b"/><path d="M142 168c18 30 20 70 8 118l-18-4c4-40 2-70-8-96z" fill="#7b9692"/><circle cx="141" cy="292" r="11" fill="#d79f78"/><path d="M58 170c-20 24-30 52-28 92l18 2c4-30 12-48 24-62z" fill="#8fa9a5"/><circle cx="39" cy="272" r="11" fill="#e3b08a"/></symbol><symbol id="samNo" viewBox="0 0 200 560"><ellipse cx="102" cy="546" rx="78" ry="10" fill="#000" opacity=".16"/><path d="M70 300h66l6 226h-30l-12-160-14 160H54z" fill="#2b3a52"/><path d="M104 300h32l6 226h-30l-10-170z" fill="#223046"/><path d="M50 526h38v14H36c0-8 6-12 14-14zM110 526h34v14H98c0-8 4-12 12-14z" fill="#2a2021"/><path d="M56 160c10-14 28-20 46-20s38 8 46 24c10 40 6 100-6 146H62c-12-50-18-110-6-150z" fill="#8fa9a5"/><path d="M112 141c18 2 30 10 36 23 10 40 6 100-6 146h-24c12-60 14-120-6-169z" fill="#7b9692"/><path d="M84 142l18 22 18-22-4-16H88z" fill="#d79f78"/><path d="M62 78c0-34 16-52 40-52s40 18 40 50c0 32-18 56-40 56S62 110 62 78z" fill="#e3b08a"/><path d="M60 92C50 40 70 8 106 10c36 2 50 34 40 92-4 12-10 16-12 12 4-22 2-38-8-50-20 6-42 2-52-8-8 12-8 28-6 48-2 4-6-2-8-12z" fill="#3b2723"/><path d="M138 40c26 4 34 24 22 40-8 8-18 2-18-8z" fill="#3b2723"/><g fill="#33211d"><ellipse cx="78" cy="82" rx="3.4" ry="4.2"/><ellipse cx="106" cy="82" rx="3.4" ry="4.2"/></g><path d="M71 71l12-3M101 68l12 3" stroke="#33211d" stroke-width="3" stroke-linecap="round"/><path d="M90 84c-5 8-6 11 0 13" fill="none" stroke="#b97e58" stroke-width="3" stroke-linecap="round"/><path d="M82 111c6-4 14-4 20 0" fill="none" stroke="#9a4f42" stroke-width="3.4" stroke-linecap="round"/><path d="M82 146l16 82 18-84" fill="none" stroke="#231a1b" stroke-width="4"/><rect x="74" y="224" width="50" height="66" rx="5" fill="#f6c72c"/><rect x="90" y="230" width="18" height="5" rx="2.5" fill="#231a1b" opacity=".55"/><circle cx="99" cy="253" r="9" fill="#231a1b"/><path d="M83 278c2-12 30-12 32 0z" fill="#231a1b"/><path d="M142 168c18 30 20 70 8 118l-18-4c4-40 2-70-8-96z" fill="#7b9692"/><circle cx="141" cy="292" r="11" fill="#d79f78"/><path d="M58 170c-20 24-30 52-28 92l18 2c4-30 12-48 24-62z" fill="#8fa9a5"/><circle cx="39" cy="272" r="11" fill="#e3b08a"/></symbol><symbol id="door" viewBox="0 0 240 520"><path d="M0 0h240v520H0z" fill="#3c4a50"/><path d="M14 14h212v506H14z" fill="url(#steel)"/><rect x="58" y="92" width="124" height="170" rx="4" fill="#15242c" stroke="#3c4a50" stroke-width="6"/><g fill="#23363f"><rect x="70" y="106" width="44" height="150"/><rect x="126" y="106" width="44" height="150"/></g><g fill="#0f1a20"><path d="M74 118h36v8H74zM74 134h36v8H74zM74 150h36v8H74zM74 166h36v8H74zM74 182h36v8H74zM74 198h36v8H74zM74 214h36v8H74zM130 118h36v8h-36zM130 134h36v8h-36zM130 150h36v8h-36zM130 166h36v8h-36zM130 182h36v8h-36zM130 198h36v8h-36zM130 214h36v8h-36z"/></g><g fill="#8fe0b0"><circle cx="79" cy="122" r="2.2"/><circle cx="86" cy="138" r="2.2"/><circle cx="79" cy="154" r="2.2"/><circle cx="79" cy="186" r="2.2"/><circle cx="135" cy="138" r="2.2"/><circle cx="142" cy="154" r="2.2"/><circle cx="135" cy="202" r="2.2"/></g><g fill="#f6c72c"><circle cx="86" cy="170" r="2.2"/><circle cx="135" cy="122" r="2.2"/><circle cx="86" cy="218" r="2.2"/></g><path d="M58 262L132 92h30L88 262z" fill="#fff" opacity=".07"/><rect x="30" y="292" width="16" height="66" rx="8" fill="url(#brass)"/><rect x="14" y="470" width="212" height="50" fill="#4d5f66"/></symbol><symbol id="doorway" viewBox="0 0 240 520"><path d="M0 0h240v520H0z" fill="#3c4a50"/><path d="M14 14h212v506H14z" fill="#15242c"/><path d="M14 420h212v100H14z" fill="#243740"/><g fill="#23363f"><rect x="120" y="60" width="86" height="380"/></g><g fill="#0f1a20"><path d="M128 76h70v14h-70zM128 100h70v14h-70zM128 124h70v14h-70zM128 148h70v14h-70zM128 172h70v14h-70zM128 196h70v14h-70zM128 220h70v14h-70zM128 244h70v14h-70zM128 268h70v14h-70zM128 292h70v14h-70zM128 316h70v14h-70zM128 340h70v14h-70z"/></g><g fill="#8fe0b0"><circle cx="136" cy="83" r="3"/><circle cx="146" cy="107" r="3"/><circle cx="136" cy="155" r="3"/><circle cx="136" cy="203" r="3"/><circle cx="146" cy="227" r="3"/><circle cx="136" cy="275" r="3"/></g><circle cx="136" cy="131" r="3" fill="#f6c72c"/><circle cx="146" cy="299" r="3" fill="#f6c72c"/><path d="M14 14l70 26v462l-70 18z" fill="url(#steel)"/><path d="M30 92l40 12v150l-40 8z" fill="#22343c"/><rect x="66" y="280" width="9" height="56" rx="4.5" fill="url(#brass)"/></symbol></defs></svg>
-<header class="lobby"><div class="stage">
-  <div class="sign">
-    <h1>IOS Config Auditor</h1>
-    <p class="lead">Every office network has a device that decides what gets in and what stays out. This Python tool reads its rules and finds the ones that aren’t working.</p>
-    <p class="by">A network security project by <a href="https://www.linkedin.com/in/harikant-sharma-a05b2a240/">Harikant Sharma</a>, Information Systems Engineering student at Humber Polytechnic</p>
-    <p class="note">IOS here means the software inside Cisco network equipment, not iPhones.</p>
-  </div>
-  <div class="board" id="b1"><h2>Visitor list</h2><ol><li><span class="set">Let in all staff</span></li><li><span class="set">Keep staff out of the server room</span></li></ol></div>
-  <div class="scene" role="img" aria-label="A security guard sits at the front desk. Sam, who wears a yellow staff badge, stands beside the closed server room door.">
-    <svg class="dr shut"><use href="#door"/></svg><svg class="dr open"><use href="#doorway"/></svg><b class="plate">Server room</b>
-    <svg class="gd"><use href="#guard"/></svg>
-    <div class="desk"><i></i><span>Front desk</span></div>
-    <svg class="sm"><use href="#sam"/></svg>
-  </div>
-  <div class="ask" id="ask">
-    <p id="question" aria-live="polite">Sam works here and wants to go into the server room. The guard checks the list. What happens?</p>
-    <div class="choices"><button type="button" data-guess="in">Sam gets in</button><button type="button" data-guess="out">Sam is stopped</button><button type="button" class="quiet" data-guess="show">Show me</button></div>
-    <div class="choices after" hidden><button type="button" id="why">See why</button><button type="button" class="quiet" id="again">Play again</button></div>
-  </div>
-</div></header>
+<a class="skip" href="#order">Skip to the explanation</a>
+<div class="stage" aria-hidden="true"><canvas></canvas></div>
+
+<header class="bar">
+  <a class="me" href="https://harikant.net/">Harikant Sharma</a>
+  <nav class="steps" aria-label="Main">
+    <a href="#order" data-at="1">Try it</a>
+    <a href="#real" data-at="2">The real thing</a>
+    <a href="#reads" data-at="3">The tool</a>
+    <a href="#tool">Your own settings</a>
+    <a href="#engineers">For engineers</a>
+  </nav>
+</header>
 
 <main>
-<section class="felt" id="board">
-  <h2>Sam gets in. The guard never reaches line 2.</h2>
-  <p class="say">The guard reads from the top and stops at the first line that fits. Sam is staff, so line 1 opens the door.</p>
-  <div class="round">
-    <ol class="rows"><li class="hit"><em>1</em><span class="set">Let in all staff</span><mark>Guard stops here</mark></li><li class="dead"><em>2</em><button type="button" class="grip" id="jump" aria-label="Go to the board where you can move line 2"></button><span class="set">Keep staff out of the server room</span><mark>Never read</mark></li></ol>
-    <div class="vig in" role="img" aria-label="Sam walks through the open server room door."><i></i><svg class="gd"><use href="#guard"/></svg><b></b><svg class="dr"><use href="#doorway"/></svg><svg class="sm"><use href="#sam"/></svg></div>
-  </div>
-  <p class="turn" id="turn"><span>Now drag line 2 to the top</span></p>
-  <div class="round" id="swap">
-    <ol class="rows"><li class="hit" data-row="keep"><em>1</em><button type="button" class="grip" aria-label="Move this line"></button><span class="set">Keep staff out of the server room</span><mark>Guard stops here</mark></li><li data-row="let"><em>2</em><span class="set">Let in all staff</span><mark hidden>Guard stops here</mark></li></ol>
-    <div class="vig out" role="img" aria-label="The server room door is closed and Sam stays outside."><i></i><svg class="gd"><use href="#guard"/></svg><b></b><svg class="dr shut"><use href="#door"/></svg><svg class="dr open"><use href="#doorway"/></svg><svg class="sm happy"><use href="#sam"/></svg><svg class="sm sad"><use href="#samNo"/></svg></div>
-  </div>
-  <p class="say end" id="end" aria-live="polite">Same two lines, new order. Sam can still go everywhere else, and the server room is safe.</p>
+<section class="part hero" id="top">
+  <picture class="still"><source media="(max-aspect-ratio: 19/20)" srcset="docs/stills/start-tall.webp"><img fetchpriority="low" src="docs/stills/start.webp" width="1600" height="1000" alt="A white office router with two rules on its front. Line 1: let staff open everything. The router stops here. Line 2: keep staff off the main server. Never read. The screen of the main server says: staff got in."></picture>
+  <div class="hold"><div class="copy">
+    <h1><span class="plate">IOS Config Auditor</span> A security rule that looks right, and never works.</h1>
+    <p class="lead">Every office network has a router that decides who gets in. It reads its rules from the top and stops at the first one that fits. This tool finds the rules it never reaches.</p>
+    <p class="look">A network security project by Harikant Sharma, Humber Polytechnic. IOS here means the software in Cisco network equipment, not iPhones.</p>
+    <p class="go"><a class="btn" href="#order">Try it</a> <a href="https://github.com/Harikantsharmag/ios-config-auditor">See the code</a></p>
+  </div></div>
 </section>
 
-<section class="wall">
-  <div class="intro"><h2>Computer networks can make the same mistake</h2>
-  <p>A router is the box that passes messages between computers. It keeps its own visitor list in a settings file, and it also reads from the top. These two lines are in the made-up office network this project uses for practice.</p></div>
-  <div class="pair">
-    <div class="slip"><p class="plain">Let staff computers reach anything</p><code>permit tcp 10.0.10.0 0.0.0.255 any</code></div>
-    <div class="slip void"><p class="plain">Stop staff from controlling the main server from their desks</p><code>deny tcp 10.0.10.0 0.0.0.255<br>host 10.0.20.10 eq 3389</code><strong>Never read</strong></div>
-  </div>
-  <p class="so">The settings look right, so a line like this is easy to miss. Finding it is the hardest job the tool does.</p>
+<section class="part turn" aria-labelledby="h-order">
+  <span class="mark" id="order"></span>
+  <picture class="still"><source media="(max-aspect-ratio: 19/20)" srcset="docs/stills/order-tall.webp"><img loading="lazy" src="docs/stills/order.webp" width="1600" height="1000" alt="The same two rules in the other order. Keep staff off the main server now comes first, and the server says: kept out."></picture>
+  <div class="hold"><div class="copy">
+    <h2 id="h-order">Can you keep staff off the server?</h2>
+    <p class="lead say" id="tip" role="status">The glowing ball is a staff computer that asks for the main server. Line 1 fits, so the router stops reading and lets it in.</p>
+    <ol class="rows"><li data-line="let">Let staff open everything <small>The router stops here</small></li><li data-line="keep" class="dead">Keep staff off the main server <small>Never read</small></li></ol>
+    <p class="go"><button type="button" class="btn" id="swap">Swap the two lines</button></p>
+  </div></div>
 </section>
 
-<section class="deskTop" id="tool">
-  <h2>Let the tool check the office router</h2>
-  <p>This is the real program, running on this page. Nothing you paste here is sent anywhere.</p>
-  <div class="book">
-    <div class="pg left"><h3>The router’s settings</h3>
-      <pre id="lines"><span><i>37</i>ip access-list extended STAFF-IN</span><span><i>38</i> permit tcp 10.0.10.0 0.0.0.255 any</span><span class="bad"><i>39</i> deny tcp 10.0.10.0 0.0.0.255 host 10.0.20.10 eq 3389</span><span><i>40</i> permit tcp 10.0.10.0 0.0.0.127 any eq 443</span><span><i>41</i> permit udp 10.0.10.0 0.0.0.255 any eq domain</span><span><i>45</i>snmp-server community public RO</span><span><i>53</i>line vty 0 4</span><span><i>55</i> transport input telnet ssh</span></pre>
-      <label class="own" hidden><span>Paste a Cisco IOS configuration</span><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
-      <div class="btns"><button type="button" id="check">Check the settings</button><button type="button" class="line" id="paste">Paste your own</button></div></div>
-    <div class="pg right"><h3>What it found</h3><p class="badge" id="count"><b>18</b>problems</p>
-      <ul id="found"><li><em>Line 39</em><div><p><strong>This rule never works.</strong> Line 38 already lets that traffic through.</p></div></li>
-      <li><em>Line 55</em><div><p><strong>Passwords can be read on the way in.</strong> Remote login is allowed without scrambling them first.</p></div></li>
-      <li><em>Line 45</em><div><p><strong>A well-known default password is still in use.</strong> It is easy to guess.</p></div></li></ul>
-      <p class="more" id="status" role="status">Each problem comes with a way to fix it.</p>
-      <button type="button" class="line" id="all" hidden></button></div>
-  </div>
+<section class="part real" aria-labelledby="h-real">
+  <span class="mark" id="real"></span>
+  <picture class="still"><source media="(max-aspect-ratio: 19/20)" srcset="docs/stills/real-tall.webp"><img loading="lazy" src="docs/stills/real.webp" width="1600" height="1000" alt="The two rules as real Cisco settings: line 38, permit tcp 10.0.10.0 0.0.0.255 any, and line 39, deny tcp 10.0.10.0 0.0.0.255 host 10.0.20.10 eq 3389, which is never read."></picture>
+  <div class="hold"><div class="copy">
+    <h2 id="h-real">On a real router, it looks like this.</h2>
+    <p class="lead">These are the same two rules, written for a Cisco router. They are lines 38 and 39 of a practice office network.</p>
+    <p class="lead">Each line is correct. Only the order is wrong, so a person reading them can easily miss it.</p>
+  </div></div>
 </section>
 
-<section class="floor">
-  <div class="edge"><h2>How it got here</h2></div>
-  <div class="path"><svg class="inlay" viewBox="0 0 1248 660" aria-hidden="true"><g fill="none"><path class="under" d="M-1200 110H20M470 110H600Q650 110 650 160V165Q650 215 700 215H740M966 300V390Q966 440 916 440H600M260 540V592Q260 642 310 642H740M1188 642H2500"/><path class="shine" d="M-1200 110H20M470 110H600Q650 110 650 160V165Q650 215 700 215H740M966 300V390Q966 440 916 440H600M260 540V592Q260 642 310 642H740M1188 642H2500"/></g></svg>
-    <article class="a1"><h3>The problem</h3><p>One line in the wrong place can cancel another, and the settings still look fine to a person reading them.</p></article>
-    <article class="a2"><h3>The first version</h3><p>It checked for 25 common mistakes and passed all its tests on two practice networks.</p></article>
-    <article class="a3"><h3>The turning point</h3><p>Then it was fed strange and broken files on purpose. It crashed on some, and complained about others that were correct.</p></article>
-    <article class="a4"><h3>The result</h3><p>Every crash found was fixed. It now passes 62 tests, one of which feeds it 2,000 damaged files.</p></article>
-  </div>
-  <p class="made"><strong>My part.</strong> This is my own project. I set the goal and made the decisions.</p>
+<section class="part reads" aria-labelledby="h-reads">
+  <span class="mark" id="reads"></span>
+  <picture class="still"><source media="(max-aspect-ratio: 19/20)" srcset="docs/stills/tool-tall.webp"><img loading="lazy" src="docs/stills/tool.webp" width="1600" height="1000" alt="The back of the router shows all 57 lines of its settings. The lines with a problem are red. The screen says: 18 problems in 57 lines."></picture>
+  <div class="hold"><div class="copy">
+    <h2 id="h-reads">The tool reads all 57 lines and finds 18 problems.</h2>
+    <p class="lead">It checks for 25 kinds of mistakes, like weak passwords, open logins and rules that never work. For each one it gives the line, the reason and the fix.</p>
+    <div class="choices only3d routers" role="group" aria-label="Choose a router to check"><button type="button" data-router="before" aria-pressed="true">Router with mistakes</button><button type="button" data-router="after" aria-pressed="false">Repaired router</button></div>
+    <p class="look say" id="toolsay" role="status">Red lines have a problem. Line 39 is the rule that never works.</p>
+  </div></div>
 </section>
 
-<section class="dir">
-  <h2>What this project shows</h2>
-  <dl><div><dt>Troubleshooting</dt><dd>An everyday IT support job: working out which rule let someone in, or kept them out</dd></div>
-  <div><dt>Network basics</dt><dd>Routers, switches, separate staff and guest networks, and secure remote login</dd></div>
-  <div><dt>Clear explanations</dt><dd>Every problem is reported with its line, the reason and the fix</dd></div>
-  <div><dt>Careful testing</dt><dd>Automatic tests run on GitHub every time the code changes</dd></div></dl>
-  <details id="eng"><summary><span class="t">For engineers</span><span class="eng">25 rules for Cisco IOS covering ACLs, OSPF, VLANs, SSH and SNMP, how the rule check works, the test method, and what the tool can’t do.</span></summary>
-    <div class="deep">
-      <div><h3>How it finds a dead rule</h3><p>Each access list entry is treated as a set of packets. An entry is dead when an earlier one has a protocol, addresses, ports and flags that include all of its own. For addresses, a wildcard bit of 1 means “don’t care”, so entry A covers entry B when every bit A cares about is one B also cares about, and both hold the same value there. That test is exact, and it works for non-contiguous wildcards too.</p></div>
-      <div><h3>How it is tested</h3><p>The dead rule logic is compared with brute force: 400 random access lists with 300 random packets each, and no packet may ever match an entry reported as dead. Two practice networks each have a faulty and a repaired version. The faulty one must trigger an exact set of rules, and the repaired one none.</p></div>
-      <div><h3>What it can’t do</h3><p>It has been tested on the practice configs in the repository, not on a production network. It finds an entry covered by one earlier entry, not by several together. IPv6 access lists, object groups, NX-OS, IOS-XR and ASA are not supported.</p></div>
-      <div><h3>Use it</h3><p>It needs Python 3.10 or newer and nothing else. It prints text, JSON, Markdown or GitHub annotations, and can fail a build at the severity you choose. <a href="https://github.com/Harikantsharmag/ios-config-auditor/blob/main/docs/rules.md">Read all 25 rules</a>.</p></div>
-      <form id="trace"><h3>Trace a packet</h3><p>See which entry in the practice router’s STAFF-IN list decides what happens to it.</p>
-        <label>From <input name="source" value="10.0.10.5" required></label><label>To <input name="destination" value="10.0.20.10" required></label><label>TCP port <input name="port" value="3389" required></label>
-        <label>Router <select name="router"><option value="before">Faulty version</option><option value="after">Repaired version</option></select></label>
-        <button type="submit">Trace packet</button><p id="traced" role="status"></p></form>
-    </div></details>
+<section class="part end" aria-labelledby="h-end">
+  <span class="mark" id="who"></span>
+  <picture class="still"><source media="(max-aspect-ratio: 19/20)" srcset="docs/stills/end-tall.webp"><img loading="lazy" src="docs/stills/end.webp" width="1600" height="1000" alt="The router in daylight, with the strict rule on top. The server says: kept out."></picture>
+  <div class="hold"><div class="copy">
+    <h2 id="h-end">The same two rules. Now they work.</h2>
+    <p class="lead">Finding out why someone can get in, or can’t, is everyday IT support work. This tool does the slow part: reading every line in order.</p>
+    <p class="look">This is Harikant Sharma’s own project. He set the goal and made the decisions. It was tested on practice networks, not on a real company’s.</p>
+    <p class="go"><a class="btn" href="https://harikant.net/">See Harikant’s other projects</a> <a href="https://www.linkedin.com/in/harikant-sharma-a05b2a240/">LinkedIn</a></p>
+  </div></div>
 </section>
+
+<section class="deep"><div class="wrap">
+  <h2 id="tool">Check your own settings</h2>
+  <p class="sub">This is the real program, running in your browser. Nothing you paste here is sent anywhere. The box already holds the practice router.</p>
+  <div class="desk">
+    <div><label for="source">Settings of a Cisco router or switch</label>
+      <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <p class="go"><button type="button" class="btn" id="check">Check the settings</button> <button type="button" class="link" id="clear">Empty the box</button></p></div>
+    <div><h3 id="count">18 problems</h3>
+      <p id="status" role="status">These are three of the problems in the practice router.</p>
+      <ul class="found" id="found"><li><b>Line 39</b><p><strong>This rule never works.</strong> Line 38 already lets that traffic through.</p></li><li><b>Line 55</b><p><strong>Passwords can be read on the way in.</strong> Remote login is allowed without scrambling them first.</p></li><li><b>Line 45</b><p><strong>A well-known default password is still in use.</strong> It is easy to guess, or it gives away too much control.</p></li></ul>
+      <button type="button" class="link" id="all" hidden></button></div>
+  </div>
+
+  <h2 id="engineers">For engineers</h2>
+  <p class="sub">25 rules for Cisco IOS that cover ACLs, OSPF, VLANs, SSH and SNMP. Python, with no other dependencies.</p>
+  <div class="cols">
+    <div><h4>How it finds a dead rule</h4><p>Each access list entry is treated as a set of packets. An entry is dead when an earlier one has a protocol, addresses, ports and flags that include all of its own. For addresses, a wildcard bit of 1 means “don’t care”. The test is exact, and it works for non-contiguous wildcards too.</p></div>
+    <div><h4>How it is tested</h4><p>The dead rule logic is compared with brute force: 400 random access lists with 300 random packets each. Two practice networks each have a faulty and a repaired version. The faulty one must trigger an exact set of rules, and the repaired one none.</p></div>
+    <div><h4>What went wrong first</h4><p>The first version passed all its tests. Then it was fed strange and broken files on purpose. It crashed on some, and complained about others that were correct. Every crash found was fixed, and one test now feeds it 2,000 damaged files.</p></div>
+    <div><h4>What it can’t do</h4><p>It was not tested on a production network. It finds an entry covered by one earlier entry, not by several together. IPv6 access lists, object groups, NX-OS, IOS-XR and ASA are not supported.</p></div>
+    <div><h4>Use it</h4><p>It needs Python 3.10 or newer. It prints text, JSON, Markdown or GitHub annotations, and can fail a build at the severity you choose.</p></div>
+    <div><h4>What this project shows</h4><p>Troubleshooting, network basics such as routers, switches, VLANs and secure remote login, clear explanations, and automatic tests on GitHub.</p></div>
+  </div>
+  <div class="trace"><h3>Trace a packet</h3><p>See which entry in the practice router’s STAFF-IN list decides what happens to it.</p>
+    <form id="trace"><label>From <input name="source" value="10.0.10.5" required></label><label>To <input name="destination" value="10.0.20.10" required></label><label>TCP port <input name="port" value="3389" required></label>
+      <label>Router <select name="router"><option value="before">With mistakes</option><option value="after">Repaired</option></select></label><button type="submit" class="btn">Trace packet</button></form>
+    <output id="traced"></output></div>
+  <p class="more"><a href="https://github.com/Harikantsharmag/ios-config-auditor">The code on GitHub</a> <a href="https://github.com/Harikantsharmag/ios-config-auditor/blob/main/docs/rules.md">All 25 rules</a> <a href="https://github.com/Harikantsharmag/ios-config-auditor#run-it">Run it yourself</a></p>
+</div></section>
 </main>
-
-<footer><h2>Thanks for visiting</h2>
-  <dl><div><dt>Host</dt><dd>Harikant Sharma</dd></div><div><dt>From</dt><dd>Bachelor of Engineering (Honours) student, Humber Polytechnic (formerly Humber College), Toronto. Graduating April 2027</dd></div><div><dt>Next stop</dt><dd><a href="https://github.com/Harikantsharmag/ios-config-auditor">See the code</a><a href="https://www.linkedin.com/in/harikant-sharma-a05b2a240/">LinkedIn</a><a href="https://harikant.net/">More projects</a></dd></div></dl>
-</footer>
-<script src="docs/site.js?v=3" type="module"></script>
+<footer class="foot"><div class="wrap"><p>© 2026 Harikant Sharma, Bachelor of Engineering (Honours) student at Humber Polytechnic (formerly Humber College), Toronto. <a href="https://www.linkedin.com/in/harikant-sharma-a05b2a240/">LinkedIn</a></p><button type="button" class="link only3d" id="motion" aria-pressed="false">Pause motion</button></div></footer>
 </body>
 </html>

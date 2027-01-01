@@ -6,9 +6,9 @@ Every office network has a device that decides what gets in and what stays out. 
 
 ### [Open the live website](https://harikantsharmag.github.io/ios-config-auditor/)
 
-It explains the idea with a security guard and a visitor list, then runs the real tool in your browser.
+You put two security rules in the right order, see them as real router settings, then run the real tool in your browser.
 
-[![An office lobby with a security guard at the front desk, a visitor list, and Sam waiting by the server room door](docs/preview.png)](https://harikantsharmag.github.io/ios-config-auditor/)
+[![A white office router with two rules on its front. Line 1 lets staff open everything, so line 2, which protects the main server, is never read](docs/preview.png)](https://harikantsharmag.github.io/ios-config-auditor/)
 
 IOS here means the software inside Cisco network equipment, not iPhones.
 
@@ -61,7 +61,7 @@ iosaudit rules                                  # list every rule
 
 For addresses, a wildcard bit of 1 means "don't care". That gives an exact test: every bit A cares about is also one B cares about, and both have the same value in those bits. It also works for non-contiguous wildcards such as `0.0.0.254`.
 
-The website runs these same Python files in the browser with Pyodide. Settings you paste there stay on your computer.
+The website runs these same Python files in the browser with Pyodide. Settings you paste there stay on your computer. The page is [index.html](index.html), with the 3D scene in [docs/model](docs/model). Build the scene with `npm install` and `npm run build` in the `docs` folder.
 
 ## How it is tested
 
@@ -70,7 +70,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-There are 62 automatic tests, and GitHub runs them on every change.
+There are 65 automatic tests, and GitHub runs them on every change.
 
 - Two practice networks each have a faulty and a repaired version. The faulty one must trigger an exact list of rules, and the repaired one none.
 - The dead rule logic is compared with brute force: 400 random access lists with 300 random packets each. No packet may ever match an entry reported as dead.
@@ -104,4 +104,4 @@ First released on 26 December 2026. The project moved to a new repository on 29 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The website font, Mona Sans, uses the [SIL Open Font License](docs/fonts/LICENSES.txt), and the 3D scene uses [three.js](docs/LIBRARIES.txt) (MIT).
